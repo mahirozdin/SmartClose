@@ -58,6 +58,7 @@ final class AppModel {
         settingsStore.$settings
             .map(\.isEnabled)
             .removeDuplicates()
+            .dropFirst() // Initial state is applied synchronously below.
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.syncRuntimeState()
@@ -68,13 +69,14 @@ final class AppModel {
             permissionManager.$isGranted.removeDuplicates(),
             inputMonitoringManager.$isGranted.removeDuplicates()
         )
+        .dropFirst()
         .receive(on: RunLoop.main)
         .sink { [weak self] _, _ in
             self?.syncRuntimeState()
         }
         .store(in: &cancellables)
 
-        Publishers.CombineLatest(permissionManager.$rowStatus, inputMonitoringManager.$rowStatus)
+        Publishers.CombineLatest(permissionManager.$rowStatus.removeDuplicates(), inputMonitoringManager.$rowStatus.removeDuplicates())
             .receive(on: RunLoop.main)
             .sink { [weak self] _, _ in
                 self?.publishDiagnostics()
@@ -102,7 +104,14 @@ final class AppModel {
         let isEnabled = settingsStore.settings.isEnabled
 
         if permissionsGranted && isEnabled {
+            guard eventMonitorState != .running else { return }
             Log.app.info("Permissions granted and SmartClose enabled. Starting event monitor.")
+            // UI test fixtures simulate permission without installing a real global tap.
+            guard PermissionTestingState.environmentValue(for: .accessibility) == nil,
+                  PermissionTestingState.environmentValue(for: .inputMonitoring) == nil else {
+                publishDiagnostics()
+                return
+            }
             switch interceptionController.start() {
             case .success:
                 permissionManager.setRecoveryMessage(nil)

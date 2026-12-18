@@ -53,6 +53,7 @@ final class InterceptionController: @unchecked Sendable {
     /// never on the event-tap thread or the main thread.
     private let documentQueue = DispatchQueue(label: "SmartClose.DocumentCount", qos: .userInitiated)
     private let documentTokens = DocumentCheckTokens()
+    private let cmdWTokens = DocumentCheckTokens()
     private let stateLock = NSLock()
     /// Last time a missed close button in a document-rule app was written to Diagnostics.
     private var lastCloseButtonMissLog: Date?
@@ -102,6 +103,7 @@ final class InterceptionController: @unchecked Sendable {
     func stop() {
         eventMonitor.stop()
         documentTokens.cancelAll()
+        cmdWTokens.cancelAll()
     }
 
     private func handle(type: CGEventType, event: CGEvent) -> EventDisposition {
@@ -113,7 +115,7 @@ final class InterceptionController: @unchecked Sendable {
     }
 
     private func handleCloseButton(event: CGEvent) -> EventDisposition {
-        let settings = settingsStore.settings
+        let settings = settingsStore.runtimeSettings
         let logVerbose = settings.debugLoggingLevel == .verbose
         let logInfo = settings.debugLoggingLevel == .info || settings.debugLoggingLevel == .verbose
 
@@ -438,14 +440,14 @@ final class InterceptionController: @unchecked Sendable {
         }
 
         // Do not even ask the app once SmartClose is paused or disabled or the rule changed.
-        guard documentRuleStillApplies(bundleID: bundleID, hostBundleID: hostBundleID, settings: settingsStore.settings) else {
+        guard documentRuleStillApplies(bundleID: bundleID, hostBundleID: hostBundleID, settings: settingsStore.runtimeSettings) else {
             finishDocumentCheck(pid: pid, token: token)
             return
         }
         let result = documentCounter.documentCount(for: pid, timeout: documentVerificationPolicy.requestTimeout)
         guard isCurrentDocumentCheck(pid: pid, token: token) else { return }
         // Re-read settings after the blocking request, so a pause during it is honored.
-        let settings = settingsStore.settings
+        let settings = settingsStore.runtimeSettings
 
         if result == .failed(DocumentCountResult.consentRequired) {
             requestAutomationOnce(bundleID: bundleID)
@@ -594,7 +596,7 @@ final class InterceptionController: @unchecked Sendable {
               !flags.contains(.maskAlternate),
               !flags.contains(.maskControl) else { return }
 
-        let settings = settingsStore.settings
+        let settings = settingsStore.runtimeSettings
         guard settings.isEnabled, !settings.isPaused, settings.enableCmdWHandling else { return }
 
         guard let app = NSWorkspace.shared.frontmostApplication,
@@ -646,13 +648,14 @@ final class InterceptionController: @unchecked Sendable {
             Log.interception.info("Cmd+W armed bundle=\(bundleID); verifying after \(delay)s")
         }
 
+        let token = cmdWTokens.begin(pid: pid)
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             self?.verifyAndMaybeQuitAfterCmdW(
                 pid: pid,
                 bundleID: bundleID,
                 hostBundleID: hostBundleID,
                 windowsBefore: windowsBefore,
-                settings: settings,
+                token: token,
                 verificationPolicy: verificationPolicy,
                 elapsed: delay,
                 samples: []
@@ -660,18 +663,30 @@ final class InterceptionController: @unchecked Sendable {
         }
     }
 
+    static func shouldContinueCmdW(bundleID: String, hostBundleID: String?, settings: Settings,
+                                    resolver: AppPolicyResolver) -> Bool {
+        settings.isEnabled && !settings.isPaused
+            && resolver.cmdWEnabled(bundleID: bundleID, hostBundleID: hostBundleID, settings: settings)
+            && resolver.resolve(bundleID: bundleID, hostBundleID: hostBundleID, settings: settings).behavior == .smartClose
+    }
+
     private func verifyAndMaybeQuitAfterCmdW(
         pid: pid_t,
         bundleID: String,
         hostBundleID: String?,
         windowsBefore: WindowCountResult,
-        settings: Settings,
+        token: UUID,
         verificationPolicy: CmdWVerificationPolicy,
         elapsed: TimeInterval,
         samples: [WindowCountResult?]
     ) {
-        guard let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated else {
-            // The app already quit on its own — nothing to do.
+        guard cmdWTokens.isCurrent(pid: pid, token: token) else { return }
+        let settings = settingsStore.runtimeSettings
+        guard let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated,
+              app.bundleIdentifier == bundleID,
+              Self.shouldContinueCmdW(bundleID: bundleID, hostBundleID: hostBundleID,
+                                      settings: settings, resolver: policyResolver) else {
+            cmdWTokens.finish(pid: pid, token: token)
             return
         }
 
@@ -689,7 +704,9 @@ final class InterceptionController: @unchecked Sendable {
             Log.interception.info("Cmd+W decision action=\(decision.action.rawValue) reason=\(decision.reason) bundle=\(bundleID)")
         }
 
+        guard cmdWTokens.isCurrent(pid: pid, token: token) else { return }
         if decision.action == .requestQuit {
+            cmdWTokens.finish(pid: pid, token: token)
             let success = actionExecutor.requestQuit(pid: pid)
             logDecision(
                 app: app,
@@ -708,13 +725,14 @@ final class InterceptionController: @unchecked Sendable {
                     bundleID: bundleID,
                     hostBundleID: hostBundleID,
                     windowsBefore: windowsBefore,
-                    settings: settings,
+                    token: token,
                     verificationPolicy: verificationPolicy,
                     elapsed: nextElapsed,
                     samples: samples
                 )
             }
         } else {
+            cmdWTokens.finish(pid: pid, token: token)
             logDecision(
                 app: app,
                 bundleID: bundleID,
@@ -777,7 +795,7 @@ final class InterceptionController: @unchecked Sendable {
         actionTaken: String,
         details: String? = nil
     ) {
-        guard settingsStore.settings.diagnosticsEnabled else { return }
+        guard settingsStore.runtimeSettings.diagnosticsEnabled else { return }
         let event = DiagnosticEvent(
             id: UUID(),
             timestamp: Date(),

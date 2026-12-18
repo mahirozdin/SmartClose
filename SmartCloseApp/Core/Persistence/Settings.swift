@@ -87,6 +87,54 @@ struct OnboardingProgress: Codable, Equatable {
     }
 }
 
+struct MenuBarCustomIcon: Codable, Equatable, Identifiable, Sendable {
+    static let limit = 6
+    static let maxPNGBytes = 32_768
+    let id: UUID
+    let name: String
+    let png: Data
+}
+
+struct MenuBarIconSettings: Codable, Equatable, Sendable {
+    static let original = "original"
+    static let crossWithDot = "crossWithDot"
+    var selection = Self.original
+    var customIcons: [MenuBarCustomIcon] = []
+
+    var selectedCustomIcon: MenuBarCustomIcon? { customIcons.first { $0.id.uuidString == selection } }
+
+    mutating func sanitize() {
+        var ids = Set<UUID>()
+        var valid: [MenuBarCustomIcon] = []
+        for icon in customIcons {
+            guard !icon.png.isEmpty, icon.png.count <= MenuBarCustomIcon.maxPNGBytes,
+                  !icon.name.isEmpty, icon.name.count <= 80, ids.insert(icon.id).inserted else { continue }
+            valid.append(icon)
+            if valid.count == MenuBarCustomIcon.limit { break }
+        }
+        customIcons = valid
+        if selection != Self.crossWithDot && selectedCustomIcon == nil { selection = Self.original }
+    }
+
+    @discardableResult
+    mutating func add(_ icon: MenuBarCustomIcon) -> Bool {
+        if let existing = customIcons.first(where: { $0.png == icon.png }) {
+            selection = existing.id.uuidString
+            return true
+        }
+        guard customIcons.count < MenuBarCustomIcon.limit else { return false }
+        customIcons.append(icon)
+        selection = icon.id.uuidString
+        return true
+    }
+
+    mutating func removeSelected() {
+        guard let selectedCustomIcon else { return }
+        customIcons.removeAll { $0.id == selectedCustomIcon.id }
+        selection = Self.original
+    }
+}
+
 struct Settings: Codable, Equatable {
     var isEnabled: Bool
     var pauseUntil: Date?
@@ -102,6 +150,7 @@ struct Settings: Codable, Equatable {
     var firstRunCompleted: Bool
     var debugLoggingLevel: DebugLoggingLevel
     var showMenuBarIcon: Bool
+    var menuBarIcons: MenuBarIconSettings
     var onboardingProgress: OnboardingProgress
     /// Optional, experimental: also apply smart-close behavior to the Cmd+W shortcut.
     /// Off by default — see issue #1.
@@ -129,15 +178,18 @@ struct Settings: Codable, Equatable {
         firstRunCompleted: false,
         debugLoggingLevel: .info,
         showMenuBarIcon: true,
+        menuBarIcons: MenuBarIconSettings(),
         onboardingProgress: .default,
         enableCmdWHandling: false,
         cmdWVerifyDelay: 0.25,
         cmdWPerApp: [:]
     )
 
-    var isPaused: Bool {
+    var isPaused: Bool { isPaused(at: Date()) }
+
+    func isPaused(at date: Date) -> Bool {
         guard let pauseUntil else { return false }
-        return pauseUntil > Date()
+        return pauseUntil > date
     }
 }
 
@@ -157,10 +209,21 @@ extension Settings {
         case firstRunCompleted
         case debugLoggingLevel
         case showMenuBarIcon
+        case menuBarIcons
         case onboardingProgress
         case enableCmdWHandling
         case cmdWVerifyDelay
         case cmdWPerApp
+    }
+
+    // Imports must contain at least one recognized, non-null setting. The
+    // normal decoder stays permissive for stored preferences from older builds.
+    static func decodeImport(_ data: Data, using decoder: JSONDecoder) throws -> Self {
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              object.contains(where: { CodingKeys(rawValue: $0.key) != nil && !($0.value is NSNull) }) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return try decoder.decode(Self.self, from: data)
     }
 
     init(from decoder: Decoder) throws {
@@ -187,6 +250,8 @@ extension Settings {
         firstRunCompleted = try container.decodeIfPresent(Bool.self, forKey: .firstRunCompleted) ?? defaults.firstRunCompleted
         debugLoggingLevel = try container.decodeIfPresent(DebugLoggingLevel.self, forKey: .debugLoggingLevel) ?? defaults.debugLoggingLevel
         showMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? defaults.showMenuBarIcon
+        menuBarIcons = (try? container.decode(MenuBarIconSettings.self, forKey: .menuBarIcons)) ?? defaults.menuBarIcons
+        menuBarIcons.sanitize()
         onboardingProgress = try container.decodeIfPresent(OnboardingProgress.self, forKey: .onboardingProgress) ?? defaults.onboardingProgress
         enableCmdWHandling = try container.decodeIfPresent(Bool.self, forKey: .enableCmdWHandling) ?? defaults.enableCmdWHandling
         cmdWVerifyDelay = try container.decodeIfPresent(Double.self, forKey: .cmdWVerifyDelay) ?? defaults.cmdWVerifyDelay
@@ -209,6 +274,9 @@ extension Settings {
         try container.encode(firstRunCompleted, forKey: .firstRunCompleted)
         try container.encode(debugLoggingLevel, forKey: .debugLoggingLevel)
         try container.encode(showMenuBarIcon, forKey: .showMenuBarIcon)
+        if menuBarIcons != MenuBarIconSettings() {
+            try container.encode(menuBarIcons, forKey: .menuBarIcons)
+        }
         try container.encode(onboardingProgress, forKey: .onboardingProgress)
         try container.encode(enableCmdWHandling, forKey: .enableCmdWHandling)
         try container.encode(cmdWVerifyDelay, forKey: .cmdWVerifyDelay)
