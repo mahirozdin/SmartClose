@@ -7,9 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A9845EB910451624151B602B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A9845EB910451624151B602A /* InfoPlist.xcstrings */; };
+		A9845EB910451624151B601B /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A9845EB910451624151B601A /* Sparkle-LICENSE.txt */; };
+		A9845EB910451624151B600B /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = A9845EB910451624151B600A /* LICENSE */; };
+		D125C10E0000000000000002 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D125C10E0000000000000001 /* AppIcon.icon */; };
 		01C7D251B13947E2B70EF8E7 /* PermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C860D3A86664E89BDCEB0BE /* PermissionManager.swift */; };
 		15777E64EBF94084A9F272A8 /* AXInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8065E0B058148EDB51B8AD2 /* AXInspector.swift */; };
 		23BBDD9100FE430D934D1F91 /* AppRulesEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEFCD85DD4EB4800ABFAEE10 /* AppRulesEditorView.swift */; };
+		1E4FCCC172A9470398556364 /* AppIDLookupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C37C2306A5348F38FE91D26 /* AppIDLookupView.swift */; };
 		25B232016F2C4C638B0FC6CA /* WindowCountingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BC2C84913894FAF9D018EF1 /* WindowCountingService.swift */; };
 		330E56BBC35D46C0A4925AD0 /* InterceptionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867851A081EF42C5B41D1234 /* InterceptionController.swift */; };
 		38DB639A12964410B4754E43 /* ActionExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6873A36F4524BCBA795181D /* ActionExecutor.swift */; };
@@ -51,6 +56,7 @@
 		ACA7E700000000000000B17F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACA7E700000000000000F1EF /* Assets.xcassets */; };
 		B14A00000000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B14A00000000000000000001 /* Localizable.xcstrings */; };
 		5E7715C0DAB1E00000000002 /* SettingsCodableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7715C0DAB1E00000000001 /* SettingsCodableTests.swift */; };
+		5E7715C0DAB1E00000000012 /* AppIDLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7715C0DAB1E00000000011 /* AppIDLookupTests.swift */; };
 		5A8B1E00000000000000F11E /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 5A8B1E00000000000000D00D /* Sparkle */; };
 		A7C1E0F2B3D4456789ABCD05 /* AppPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E0F2B3D4456789ABCD06 /* AppPresentation.swift */; };
 		A7C1E0F2B3D4456789ABCD07 /* AppPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E0F2B3D4456789ABCD08 /* AppPresentationTests.swift */; };
@@ -74,6 +80,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A9845EB910451624151B602A /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "InfoPlist.xcstrings"; sourceTree = "<group>"; };
+		A9845EB910451624151B601A /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
+		A9845EB910451624151B600A /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE"; sourceTree = SOURCE_ROOT; };
+		D125C10E0000000000000001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		0985A33FF2A9460E9F5AB82C /* WindowClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowClassifier.swift; sourceTree = "<group>"; };
 		0FBA9C5345C942869A42E06B /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
 		182248BE6E2640CCBD60D97A /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -120,9 +130,11 @@
 		A7C1E0F2B3D4456789ABCD02 /* OwnWindowHitTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnWindowHitTester.swift; sourceTree = "<group>"; };
 		A7C1E0F2B3D4456789ABCD04 /* OwnWindowHitTesterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnWindowHitTesterTests.swift; sourceTree = "<group>"; };
 		EEFCD85DD4EB4800ABFAEE10 /* AppRulesEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRulesEditorView.swift; sourceTree = "<group>"; };
+		7C37C2306A5348F38FE91D26 /* AppIDLookupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIDLookupView.swift; sourceTree = "<group>"; };
 		ACA7E700000000000000F1EF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B14A00000000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		5E7715C0DAB1E00000000001 /* SettingsCodableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsCodableTests.swift; sourceTree = "<group>"; };
+		5E7715C0DAB1E00000000011 /* AppIDLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIDLookupTests.swift; sourceTree = "<group>"; };
 		A7C1E0F2B3D4456789ABCD06 /* AppPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresentation.swift; sourceTree = "<group>"; };
 		A7C1E0F2B3D4456789ABCD08 /* AppPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresentationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -174,6 +186,7 @@
 				CAAF2EBC3ABB429B90D6ACF5 /* MockAXInspector.swift */,
 				507AA03A4D0F4EBFBC28051B /* WindowCountingServiceTests.swift */,
 				5E7715C0DAB1E00000000001 /* SettingsCodableTests.swift */,
+				5E7715C0DAB1E00000000011 /* AppIDLookupTests.swift */,
 				D0C5A11E29A4400000000004 /* DocumentAwareTests.swift */,
 			);
 			path = SmartCloseTests;
@@ -239,7 +252,11 @@
 			isa = PBXGroup;
 			children = (
 				ACA7E700000000000000F1EF /* Assets.xcassets */,
+				D125C10E0000000000000001 /* AppIcon.icon */,
 				B14A00000000000000000001 /* Localizable.xcstrings */,
+				A9845EB910451624151B602A /* InfoPlist.xcstrings */,
+				A9845EB910451624151B601A /* Sparkle-LICENSE.txt */,
+				A9845EB910451624151B600A /* LICENSE */,
 				CAA19F8B53704F37BF51829B /* Info.plist */,
 				D0A1B2C3D4E5F60718293A4B /* Info-Debug.plist */,
 			);
@@ -291,6 +308,7 @@
 				83BBD3D5D2CD407893BF73BD /* SettingsView.swift */,
 				E9C699AA66E24B5E8AFD4F6D /* EditableStringList.swift */,
 				EEFCD85DD4EB4800ABFAEE10 /* AppRulesEditorView.swift */,
+				7C37C2306A5348F38FE91D26 /* AppIDLookupView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -480,7 +498,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				ACA7E700000000000000B17F /* Assets.xcassets in Resources */,
+				D125C10E0000000000000002 /* AppIcon.icon in Resources */,
 				B14A00000000000000000002 /* Localizable.xcstrings in Resources */,
+				A9845EB910451624151B602B /* InfoPlist.xcstrings in Resources */,
+				A9845EB910451624151B601B /* Sparkle-LICENSE.txt in Resources */,
+				A9845EB910451624151B600B /* LICENSE in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -500,6 +522,7 @@
 				B28268FB6CEE456E9121F7DF /* MockAXInspector.swift in Sources */,
 				E8ECF8007A6C46C2B83AC6B2 /* WindowCountingServiceTests.swift in Sources */,
 				5E7715C0DAB1E00000000002 /* SettingsCodableTests.swift in Sources */,
+				5E7715C0DAB1E00000000012 /* AppIDLookupTests.swift in Sources */,
 				D0C5A11E29A4400000000003 /* DocumentAwareTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -524,6 +547,7 @@
 				CA3C537F0BBF4DAE844C7954 /* SettingsView.swift in Sources */,
 				DC936770B9764BBA9B6AA5D8 /* EditableStringList.swift in Sources */,
 				23BBDD9100FE430D934D1F91 /* AppRulesEditorView.swift in Sources */,
+				1E4FCCC172A9470398556364 /* AppIDLookupView.swift in Sources */,
 				47AF03D704C94C89854B47F0 /* OnboardingView.swift in Sources */,
 				D56AF3A205FA4C8299512F80 /* DiagnosticsStore.swift in Sources */,
 				D4DD62138034441F90D694D1 /* DiagnosticsView.swift in Sources */,

@@ -10,6 +10,65 @@ final class SettingsCodableTests: XCTestCase {
         return (encoder, decoder)
     }
 
+    func testMenuBarIconRoundTripAndLegacyFallback() throws {
+        let (encoder, decoder) = makeCoder()
+        XCTAssertEqual(try decoder.decode(Settings.self, from: Data("{}".utf8)).menuBarIcons.selection,
+                       MenuBarIconSettings.original)
+        var settings = Settings.default
+        let custom = MenuBarCustomIcon(id: UUID(), name: "My icon", png: Data([1, 2, 3]))
+        XCTAssertTrue(settings.menuBarIcons.add(custom))
+        XCTAssertEqual(try decoder.decode(Settings.self, from: encoder.encode(settings)), settings)
+        settings.menuBarIcons.removeSelected()
+        XCTAssertEqual(settings.menuBarIcons.selection, MenuBarIconSettings.original)
+        XCTAssertTrue(settings.menuBarIcons.customIcons.isEmpty)
+    }
+
+    @MainActor
+    func testMenuBarIconSurvivesReloadingSettingsStore() throws {
+        let suite = "SmartClose.MenuIconQA." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = SettingsStore(defaults: defaults)
+        let custom = MenuBarCustomIcon(id: UUID(), name: "Custom", png: Data([1, 3, 7]))
+        store.update { $0.menuBarIcons.selection = MenuBarIconSettings.crossWithDot }
+        XCTAssertEqual(SettingsStore(defaults: defaults).settings.menuBarIcons.selection, MenuBarIconSettings.crossWithDot)
+        store.update { $0.menuBarIcons.add(custom) }
+        XCTAssertEqual(SettingsStore(defaults: defaults).settings.menuBarIcons.selectedCustomIcon, custom)
+        store.update { $0.menuBarIcons.removeSelected() }
+        XCTAssertEqual(SettingsStore(defaults: defaults).settings.menuBarIcons.selection, MenuBarIconSettings.original)
+    }
+
+    func testInvalidAndOversizedMenuIconsDoNotBreakOtherSettings() throws {
+        let (_, decoder) = makeCoder()
+        let malformed = Data(#"{"isEnabled":true,"menuBarIcons":{"selection":"unknown","customIcons":"bad"}}"#.utf8)
+        let settings = try decoder.decode(Settings.self, from: malformed)
+        XCTAssertTrue(settings.isEnabled)
+        XCTAssertEqual(settings.menuBarIcons, MenuBarIconSettings())
+        let giant = MenuBarCustomIcon(id: UUID(), name: "Large", png: Data(count: MenuBarCustomIcon.maxPNGBytes + 1))
+        var icons = MenuBarIconSettings(selection: giant.id.uuidString, customIcons: [giant])
+        icons.sanitize()
+        XCTAssertTrue(icons.customIcons.isEmpty)
+        XCTAssertEqual(icons.selection, MenuBarIconSettings.original)
+    }
+
+    @MainActor
+    func testMenuBarIconRenderingAndImageImport() throws {
+        XCTAssertTrue(try XCTUnwrap(MenuBarIconImage.make(for: MenuBarIconSettings())).isTemplate)
+        let cross = try XCTUnwrap(MenuBarIconImage.make(for: MenuBarIconSettings(selection: MenuBarIconSettings.crossWithDot)))
+        XCTAssertFalse(cross.isTemplate)
+        XCTAssertEqual(cross.size.width, 18)
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
+        defer { try? FileManager.default.removeItem(at: temp) }
+        try Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+wAAAABJRU5ErkJggg==")!.write(to: temp)
+        let icon = try XCTUnwrap(MenuBarIconImage.load(temp))
+        var options = MenuBarIconSettings()
+        XCTAssertTrue(options.add(icon))
+        XCTAssertEqual(options.selectedCustomIcon, icon)
+        XCTAssertEqual(MenuBarIconImage.make(for: options)?.isTemplate, false)
+        try Data([1, 2, 3]).write(to: temp)
+        XCTAssertNil(MenuBarIconImage.load(temp))
+    }
+
     func testDefaultsHaveCmdWDisabled() {
         let settings = Settings.default
         XCTAssertFalse(settings.enableCmdWHandling)
@@ -91,5 +150,91 @@ final class LocalizationTests: XCTestCase {
             russianBundle.localizedString(forKey: "Grant Access", value: nil, table: nil),
             "Предоставить доступ"
         )
+    }
+}
+
+final class BundledResourcesTests: XCTestCase {
+    func testAppContainsBothLicenseNotices() throws {
+        let resources = try XCTUnwrap(Bundle.main.resourceURL)
+        let app = try String(contentsOf: resources.appendingPathComponent("LICENSE"), encoding: .utf8)
+        let sparkle = try String(contentsOf: resources.appendingPathComponent("Sparkle-LICENSE.txt"), encoding: .utf8)
+        XCTAssertTrue(app.contains("SmartClose contributors"))
+        XCTAssertTrue(app.contains("Permission is hereby granted"))
+        for notice in ["Andy Matuschak", "bsdiff", "sais-lite", "Ed25519", "SUSignatureVerifier"] {
+            XCTAssertTrue(sparkle.contains(notice), notice)
+        }
+    }
+
+    func testAutomationPurposeIsLocalized() throws {
+        let key = "NSAppleEventsUsageDescription"
+        for (language, phrase) in [("en", "open"), ("ru", "документов")] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: language, withExtension: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(url: url))
+            let purpose = bundle.localizedString(forKey: key, value: nil, table: "InfoPlist")
+            XCTAssertTrue(purpose.contains(phrase), purpose)
+        }
+    }
+}
+
+final class FinalAuditRegressionTests: XCTestCase {
+    func testRejectsUnrelatedImportsButAcceptsLegacyPreferences() throws {
+        let decoder = JSONDecoder()
+        for text in ["{}", "[]", #"{"unrelated":true}"#, #"{"isEnabled":null}"#, "broken"] {
+            XCTAssertThrowsError(try Settings.decodeImport(Data(text.utf8), using: decoder))
+        }
+        let settings = try Settings.decodeImport(Data(#"{"ignoredBundleIDs":["com.example.Test"]}"#.utf8), using: decoder)
+        XCTAssertEqual(settings.ignoredBundleIDs, ["com.example.Test"])
+    }
+
+    func testManualRulePatterns() {
+        for input in ["com.apple.TextEdit", "com.example.*", "org.*.Test", "*", "legacy_app", "a-b"] {
+            XCTAssertTrue(InstalledApp.isValidRulePattern(input), input)
+        }
+        for input in ["", "bad id!", "a..b", ".bad", "bad.", "/tmp/a", "bad\n"] {
+            XCTAssertFalse(InstalledApp.isValidRulePattern(input), input)
+        }
+    }
+
+    func testPauseExpiresAtBoundaryWithoutChangingClock() {
+        let start = Date(timeIntervalSince1970: 12345)
+        var settings = Settings.default
+        settings.pauseUntil = start.addingTimeInterval(3600)
+        XCTAssertTrue(settings.isPaused(at: start.addingTimeInterval(3599.99)))
+        XCTAssertFalse(settings.isPaused(at: start.addingTimeInterval(3600)))
+        XCTAssertFalse(settings.isPaused(at: start.addingTimeInterval(3601)))
+    }
+
+    func testDelayedCmdWHonorsCurrentSettings() {
+        let id = "com.example.Test"
+        var active = Settings.default
+        active.isEnabled = true
+        active.enableCmdWHandling = true
+        func pending(_ change: (inout Settings) -> Void) -> Bool {
+            var settings = active
+            change(&settings)
+            return InterceptionController.shouldContinueCmdW(bundleID: id, hostBundleID: nil,
+                                                            settings: settings, resolver: AppPolicyResolver())
+        }
+        XCTAssertTrue(pending { _ in })
+        XCTAssertFalse(pending { $0.isEnabled = false })
+        XCTAssertFalse(pending { $0.enableCmdWHandling = false })
+        XCTAssertFalse(pending { $0.pauseUntil = Date.distantFuture })
+        XCTAssertFalse(pending { $0.ignoredBundleIDs = [id] })
+        XCTAssertFalse(pending { $0.useAllowList = true })
+        XCTAssertFalse(pending { $0.globalMode = .alwaysNormalClose })
+        XCTAssertFalse(pending { $0.perAppRules[id] = .quitWhenLastDocumentCloses })
+    }
+
+    func testSnapshotTracksChangesAndPause() throws {
+        let suite = "SmartClose.Audit." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = SettingsStore(defaults: defaults)
+        store.update { $0.isEnabled = true; $0.pauseUntil = Date().addingTimeInterval(20) }
+        XCTAssertEqual(store.runtimeSettings, store.settings)
+        XCTAssertTrue(store.runtimeSettings.isPaused)
+        store.update { $0.isEnabled = false; $0.pauseUntil = nil }
+        XCTAssertFalse(store.runtimeSettings.isEnabled)
+        XCTAssertFalse(store.runtimeSettings.isPaused)
     }
 }

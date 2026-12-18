@@ -53,7 +53,7 @@ final class AppPolicyResolverTests: XCTestCase {
         let resolved = resolver.resolve(bundleID: "com.smartclose.app", settings: settings)
         XCTAssertTrue(resolved.isExcluded)
         XCTAssertEqual(resolved.behavior, .disabled)
-        XCTAssertEqual(resolved.matchedRule, "Hard exclusion")
+        XCTAssertEqual(resolved.matchedRule, String(localized: "Hard exclusion"))
     }
 
     // MARK: - Cmd+W resolution

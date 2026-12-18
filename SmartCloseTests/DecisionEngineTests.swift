@@ -103,7 +103,7 @@ final class DecisionEngineTests: XCTestCase {
         let secondSample = decideCmdW(before: windowCount(1), after: windowCount(0))
 
         XCTAssertEqual(firstSample.action, .passThrough)
-        XCTAssertEqual(firstSample.reason, "Window still open after Cmd+W")
+        XCTAssertEqual(firstSample.reason, String(localized: "Window still open after Cmd+W"))
         XCTAssertEqual(secondSample.action, .requestQuit)
     }
 
@@ -157,7 +157,7 @@ final class DecisionEngineTests: XCTestCase {
 @MainActor
 final class PermissionManagerTests: XCTestCase {
     func testFirstPromptDoesNotOpenSettings() {
-        var currentDate = Date()
+        let currentDate = Date()
         var settingsOpenCount = 0
         var promptCount = 0
 
@@ -226,6 +226,80 @@ final class PermissionManagerTests: XCTestCase {
         XCTAssertTrue(manager.isGranted)
         XCTAssertEqual(manager.rowStatus, .granted)
         XCTAssertEqual(manager.row.action, .none)
+    }
+
+    func testInputMonitoringOffersExactSettingsOnlyAfterExplicitClick() {
+        var date = Date()
+        var opened: [URL] = []
+        var promptCount = 0
+        let manager = InputMonitoringManager(
+            statusChecker: { false },
+            promptRequester: { promptCount += 1; return false },
+            settingsOpener: { opened.append($0) },
+            now: { date },
+            testState: nil
+        )
+
+        manager.refreshStatus()
+        XCTAssertTrue(opened.isEmpty)
+        manager.requestAccess()
+        XCTAssertEqual(promptCount, 1)
+        date.addTimeInterval(3)
+        manager.refreshStatus()
+        XCTAssertEqual(manager.rowStatus, .requesting)
+        XCTAssertTrue(opened.isEmpty)
+
+        date.addTimeInterval(2)
+        manager.refreshStatus()
+        manager.refreshStatus()
+        XCTAssertEqual(manager.rowStatus, .missing)
+        XCTAssertEqual(manager.row.action, .openSettings)
+        XCTAssertTrue(opened.isEmpty)
+        manager.openSystemSettings()
+        XCTAssertEqual(opened.map(\.absoluteString), [
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"
+        ])
+    }
+
+    func testInputMonitoringRecognizesGrantedAccessWithoutOpeningSettings() {
+        var date = Date()
+        var granted = false
+        var openedCount = 0
+        let manager = InputMonitoringManager(
+            statusChecker: { granted },
+            promptRequester: { false },
+            settingsOpener: { _ in openedCount += 1 },
+            now: { date },
+            testState: nil
+        )
+
+        manager.requestAccess()
+        granted = true
+        manager.refreshStatus()
+        XCTAssertTrue(manager.isGranted)
+
+        date.addTimeInterval(5)
+        granted = false
+        manager.refreshStatus()
+        XCTAssertEqual(openedCount, 0)
+    }
+
+    func testInputMonitoringRefreshDoesNotRepeatManualSettingsOpen() {
+        var date = Date()
+        var openedCount = 0
+        let manager = InputMonitoringManager(
+            statusChecker: { false },
+            promptRequester: { false },
+            settingsOpener: { _ in openedCount += 1 },
+            now: { date },
+            testState: nil
+        )
+
+        manager.requestAccess()
+        manager.openSystemSettings()
+        date.addTimeInterval(5)
+        manager.refreshStatus()
+        XCTAssertEqual(openedCount, 1)
     }
 
     func testRecoveryStateAppearsAfterGrantWhenServiceFails() {

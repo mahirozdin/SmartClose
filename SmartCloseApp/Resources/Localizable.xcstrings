@@ -1,23 +1,237 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "": {},
-    "%@ - %@": {
+    "Menu bar icon": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ — %2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ - %2$@"
+            "value": "Значок в строке меню"
           }
         }
       }
     },
+    "Original": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оригинальный"
+          }
+        }
+      }
+    },
+    "Cross": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Крестик"
+          }
+        }
+      }
+    },
+    "Add Icon…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить значок…"
+          }
+        }
+      }
+    },
+    "Remove custom icon": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить свой значок"
+          }
+        }
+      }
+    },
+    "Remove a custom icon before adding another.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалите один из своих значков, чтобы добавить новый."
+          }
+        }
+      }
+    },
+    "Couldn’t add menu bar icon": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось добавить значок"
+          }
+        }
+      }
+    },
+    "Choose a supported image no larger than 5 MB.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите изображение поддерживаемого формата размером не более 5 МБ."
+          }
+        }
+      }
+    },
+    "The selected app has no valid bundle ID.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У выбранного приложения отсутствует или некорректно указан идентификатор пакета."
+          }
+        }
+      }
+    },
+    "Couldn’t import settings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось импортировать настройки"
+          }
+        }
+      }
+    },
+    "Couldn’t export settings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось экспортировать настройки"
+          }
+        }
+      }
+    },
+    "Choose a valid SmartClose settings file. Your settings have not changed.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите корректный файл настроек SmartClose. Ваши настройки не изменились."
+          }
+        }
+      }
+    },
+    "Check that you can write to the selected folder and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте права на запись в выбранную папку и повторите попытку."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ОК"
+          }
+        }
+      }
+    },
+    "Choose App…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать приложение…"
+          }
+        }
+      }
+    },
+    "You can also copy the ID and add it manually.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно также скопировать ID и добавить его вручную."
+          }
+        }
+      }
+    },
+    "Searching installed apps…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск установленных приложений…"
+          }
+        }
+      }
+    },
+    "No installed apps found.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установленные приложения не найдены."
+          }
+        }
+      }
+    },
+    "ID copied": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID скопирован"
+          }
+        }
+      }
+    },
+    "Find": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найти"
+          }
+        }
+      }
+    },
+    "Enter an app name or choose an app from Applications.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите название или выберите приложение из папки «Программы»."
+          }
+        }
+      }
+    },
+    "App name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название приложения"
+          }
+        }
+      }
+    },
+    "Add to…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить в…"
+          }
+        }
+      }
+    },
+    "": {},
     "Accessibility": {
       "localizations": {
         "ru": {
@@ -44,6 +258,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполненное действие: %@"
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активность"
           }
         }
       }
@@ -244,6 +468,26 @@
         }
       }
     },
+    "By default, SmartClose quits an app when its last normal window closes.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию SmartClose завершает приложение после закрытия последнего обычного окна."
+          }
+        }
+      }
+    },
+    "By default, windows close as usual without quitting the app. Per-app rules still apply.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию окна закрываются как обычно, без завершения приложения. Правила для отдельных приложений по-прежнему действуют."
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "localizations": {
         "ru": {
@@ -314,6 +558,16 @@
         }
       }
     },
+    "Contact the Developer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связаться с разработчиком"
+          }
+        }
+      }
+    },
     "Continue": {
       "localizations": {
         "ru": {
@@ -324,12 +578,32 @@
         }
       }
     },
+    "Copy ID": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать ID"
+          }
+        }
+      }
+    },
     "Copy App Path": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Скопировать путь к приложению"
+          }
+        }
+      }
+    },
+    "Current build: %@ (%@)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущая сборка: %1$@ (%2$@)"
           }
         }
       }
@@ -364,12 +638,12 @@
         }
       }
     },
-    "Diagnostics": {
+    "Diagnostics Settings": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Диагностика"
+            "value": "Настройки диагностики"
           }
         }
       }
@@ -534,6 +808,16 @@
         }
       }
     },
+    "Find App ID": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск ID приложения"
+          }
+        }
+      }
+    },
     "Finish": {
       "localizations": {
         "ru": {
@@ -550,6 +834,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Активное приложение"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общее"
           }
         }
       }
@@ -574,12 +868,12 @@
         }
       }
     },
-    "Grant both permissions below before SmartClose starts intercepting the red close button.": {
+    "Grant both permissions below before SmartClose starts monitoring\nclicks on the red close button.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Предоставьте оба разрешения ниже, прежде чем SmartClose начнёт отслеживать нажатия красной кнопки закрытия."
+            "value": "Предоставьте оба разрешения ниже, прежде чем SmartClose начнёт отслеживать\nнажатия красной кнопки закрытия."
           }
         }
       }
@@ -904,6 +1198,23 @@
         }
       }
     },
+    "menu.settings": {
+      "comment": "Settings command in the menu bar menu",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "ru": {
@@ -949,7 +1260,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Приостановить на 1 час"
+            "value": "Пауза на 1 час"
           }
         }
       }
@@ -990,6 +1301,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Политика"
+          }
+        }
+      }
+    },
+    "Project on GitHub": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект на GitHub"
           }
         }
       }
@@ -1054,6 +1375,16 @@
         }
       }
     },
+    "Recent Events": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние события"
+          }
+        }
+      }
+    },
     "Relaunch SmartClose": {
       "localizations": {
         "ru": {
@@ -1090,6 +1421,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить"
+          }
+        }
+      }
+    },
+    "Report a Bug": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщить об ошибке"
           }
         }
       }
@@ -1180,6 +1521,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показывать значок в строке меню"
+          }
+        }
+      }
+    },
+    "Sidebar divider": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разделитель боковой панели"
+          }
+        }
+      }
+    },
+    "Smart close": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Умное закрытие"
           }
         }
       }
@@ -1330,6 +1691,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Статус: неизвестен"
+          }
+        }
+      }
+    },
+    "Technical Details": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Технические сведения"
           }
         }
       }

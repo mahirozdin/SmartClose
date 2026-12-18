@@ -68,6 +68,27 @@ After setup, **Launch at login** starts SmartClose without opening Settings, whe
 
 The initial setup still opens until it is completed. Necessary macOS permission prompts and Sparkle update dialogs retain their normal behavior.
 
+### Find an app and set a rule
+
+Open **Settings → Find App ID**. Enter a name and press Return, or leave the
+field empty and click **Choose App…** to select an application. SmartClose reads
+the bundle ID locally without launching the app. If names match, check the path.
+
+- **Copy ID** copies the exact identifier without changing your rules.
+- **Add to…** adds it once to the selected list. Adding an app to **Allow List**
+  leaves the **Use allow list** switch unchanged. If an app is in both lists,
+  **Ignore List** takes priority.
+- To enter a case-sensitive pattern such as `com.example.*`, use **App Rules**
+  and type it manually. Automatic lookup only accepts exact IDs.
+- Under **Per-App Rules**, click the sliders next to an existing app to change
+  its policy. The information button shows the saved ID or pattern.
+
+### Diagnostics
+
+Choose **Show Diagnostics** in the menu bar or open **Settings → General →
+Show Diagnostics** when the menu bar icon is hidden. Expand **Diagnostics
+Settings** in that window to enable diagnostics or change the logging level.
+
 ### Cmd+W handling (experimental)
 
 By default SmartClose only reacts to the red close button. You can optionally
@@ -86,7 +107,7 @@ the ignore/allow lists and per-app rules, and never acts on SmartClose itself.
 Some apps keep an empty window open after their last document closes. Adobe
 Illustrator's empty Application Frame, for example, is still reported to
 Accessibility as a standard window, so the window count never reaches "last
-window". For apps like this, add a per-app rule (**Settings → Per-App Rules**)
+window". For apps like this, add a per-app rule (**Settings → App Rules → Per-App Rules**)
 with the policy **Quit when last document closes**:
 
 - The red close button or `Cmd+W` always goes through normally, so the app

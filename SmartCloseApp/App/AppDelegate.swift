@@ -60,13 +60,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func openSettings() {
         Log.app.info("Opening settings window")
-        let view = SettingsView()
+        let view = SettingsView(onShowDiagnostics: { [weak self] in self?.openDiagnostics() })
             .environmentObject(appModel.settingsStore)
             .environmentObject(appModel.permissionManager)
             .environmentObject(appModel.inputMonitoringManager)
             .environmentObject(updaterBridge)
         if settingsWindowController == nil {
-            settingsWindowController = HostingWindowController(title: String(localized: "SmartClose Settings"), rootView: AnyView(view))
+            settingsWindowController = HostingWindowController(
+                settingsTitle: String(localized: "SmartClose Settings"), rootView: AnyView(view)
+            )
         }
         settingsWindowController?.window?.deminiaturize(nil)
         settingsWindowController?.showWindow(nil)
@@ -77,9 +79,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Log.app.info("Opening diagnostics window")
         let view = DiagnosticsView()
             .environmentObject(appModel.diagnosticsStore)
+            .environmentObject(appModel.settingsStore)
         if diagnosticsWindowController == nil {
-            diagnosticsWindowController = HostingWindowController(title: String(localized: "SmartClose Diagnostics"), rootView: AnyView(view))
+            diagnosticsWindowController = HostingWindowController(
+                title: String(localized: "SmartClose Diagnostics"), rootView: AnyView(view),
+                size: NSSize(width: 640, height: 756), unifiedTitlebar: true,
+                minimumContentSize: NSSize(width: 600, height: 560)
+            )
         }
+        diagnosticsWindowController?.window?.deminiaturize(nil)
         diagnosticsWindowController?.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -100,7 +108,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(appModel.inputMonitoringManager)
             .environmentObject(appModel.settingsStore)
         if onboardingWindowController == nil {
-            onboardingWindowController = HostingWindowController(title: String(localized: "Welcome to SmartClose"), rootView: AnyView(view), size: NSSize(width: 560, height: 420))
+            onboardingWindowController = HostingWindowController(
+                title: String(localized: "Welcome to SmartClose"), rootView: AnyView(view),
+                size: NSSize(width: 620, height: 480), unifiedTitlebar: true,
+                minimumContentSize: NSSize(width: 620, height: 460)
+            )
         }
         onboardingWindowController?.window?.deminiaturize(nil)
         onboardingWindowController?.showWindow(nil)
