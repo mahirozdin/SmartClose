@@ -9,7 +9,7 @@ Ultimate MacOS App Closing Solution.
 ![SmartClose in action](example.gif)
 -->
 
-[![All Contributors](https://img.shields.io/badge/all_contributors-3-orange.svg?style=flat-square)](#contributors)
+[![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors)
 
 <br clear="all">
 
