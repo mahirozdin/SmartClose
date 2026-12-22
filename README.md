@@ -1,17 +1,31 @@
-# SmartClose - Ultimate MacOS App Closing Solution.
+<img align="right" src="assets/close-illustration.svg" alt="SmartClose: closing a macOS window" width="260">
+
+# SmartClose
+
+Ultimate MacOS App Closing Solution.
 
 <!-- Drop a short screen recording named example.gif in the repo root; it will render here automatically. -->
+<!--
 ![SmartClose in action](example.gif)
+-->
 
-[![All Contributors](https://img.shields.io/badge/all_contributors-3-orange.svg?style=flat-square)](#contributors)
+[![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors)
+
+<br clear="all">
+
+---
 
 I created SmartClose because, recently, There are many new macos users arround and My self also switching between Windows and macOs too often, and I find it really annoying that when I click the red close button on the last window of an app, the app doesn't quit. So I made SmartClose to fix this issue.
 
-** Basic idea: If you click the red close button on the last normal window of an app, SmartClose politely quits the app. If there are multiple windows, it just closes the one you clicked. If anything is ambiguous, it does nothing. **
+**Basic idea: If you click the red close button on the last normal window of an app, SmartClose politely quits the app. If there are multiple windows, it just closes the one you clicked. If anything is ambiguous, it does nothing.**
 
 SmartClose is a macOS menu bar utility that makes the red close button behave more like Windows. When you close the last normal window of an app, SmartClose politely quits the app. If there are multiple windows, it only closes the one you clicked.
 
 SmartClose is conservative by design. If anything is ambiguous, inaccessible, or potentially unsafe, it passes the close through instead of forcing behavior.
+
+<img src="assets/close-gesture.svg" alt="The macOS window controls with the red close button highlighted" width="148">
+
+*The red button closes a window as usual. On the last normal window, SmartClose requests a normal quit.*
 
 ## Why it exists
 
@@ -22,6 +36,10 @@ On macOS, clicking the red close button usually closes a window but keeps the ap
 - If the app has more than one normal window, SmartClose leaves the close behavior alone.
 - If the app has exactly one normal window, SmartClose requests a normal quit.
 - If anything is ambiguous or inaccessible, SmartClose does nothing.
+
+## Homebrew
+
+<img src="assets/homebrew.svg" alt="Homebrew" width="32"> Tap not yet published. Use the [official DMG](https://github.com/mahirozdin/SmartClose/releases) for now.
 
 ## Safety model
 
@@ -55,6 +73,18 @@ Each release also includes a notarized ZIP of the same app bundle and a SHA-256 
 2. Select the `SmartClose` scheme.
 3. Build and run.
 
+## Menu bar status
+
+Open the SmartClose menu and point to Status to change its mode.
+
+<img src="assets/status-menu.svg" alt="SmartClose status menu in English" width="740">
+
+*Menu bar status and switching controls.*
+
+- Enabled — SmartClose is active.
+- Disabled — choose Disable SmartClose to stop it; choose Enable SmartClose to turn it back on.
+- Paused — choose Pause for 1 hour to suspend SmartClose temporarily, or Resume SmartClose to return early.
+
 ## Configuration
 
 - Ignore list and allow list with `*` wildcard support
@@ -68,11 +98,23 @@ After setup, **Launch at login** starts SmartClose without opening Settings, whe
 
 The initial setup still opens until it is completed. Necessary macOS permission prompts and Sparkle update dialogs retain their normal behavior.
 
+### Inspect a saved bundle ID or pattern
+
+Open Settings → App Rules and select Ignore List, Allow List, or Per-App Rules.
+
+<img src="assets/app-rules.svg" alt="SmartClose App Rules in English with the Ignore List and a Bundle ID popover" width="850">
+
+Click the information button next to Safari to view its saved ID (`com.apple.Safari`). **Copy ID** copies the saved identifier or wildcard pattern without changing the rule.
+
 ### Find an app and set a rule
 
 Open **Settings → Find App ID**. Enter a name and press Return, or leave the
 field empty and click **Choose App…** to select an application. SmartClose reads
 the bundle ID locally without launching the app. If names match, check the path.
+
+<img src="assets/find-app-id.png" alt="Find App ID screen showing Notes, Copy ID and Add to" width="850">
+
+*Find Notes (`com.apple.Notes`). Use Copy ID to copy its identifier without changing your rules, or Add to… to add it to the Ignore List or Allow List.*
 
 - **Copy ID** copies the exact identifier without changing your rules.
 - **Add to…** adds it once to the selected list. Adding an app to **Allow List**
@@ -82,6 +124,12 @@ the bundle ID locally without launching the app. If names match, check the path.
   and type it manually. Automatic lookup only accepts exact IDs.
 - Under **Per-App Rules**, click the sliders next to an existing app to change
   its policy. The information button shows the saved ID or pattern.
+
+### Add a bundle ID manually
+
+<img src="assets/add-bundle-id.svg" alt="App Rules: Allow List, Ignore List, Per-App Rules and a Bundle ID input with Add" width="850">
+
+Open **App Rules**, choose the appropriate tab, paste the copied Bundle ID and click **Add**. For Per-App Rules, select a policy before adding.
 
 ### Diagnostics
 
