@@ -58,13 +58,34 @@ final class AppIDLookupTests: XCTestCase {
 
     func testInvalidBundleIDsAreRejectedByChooserAndSearch() throws {
         let invalid = ["", "*", "com.example.*", "   ", "not an id", ".bad", "bad.", "bad..id",
-                       "com.bad_id", "app\n", " com.example.app", "com.example.app "]
+                       "app\n", " com.example.app", "com.example.app "]
         for (i, id) in invalid.enumerated() {
             let name = "InvalidCandidate-\(i)-Test"
             let url = try makeApp(name, id: id)
             XCTAssertNil(InstalledApp.read(from: url), id)
             XCTAssertTrue(search(name).isEmpty, id)
         }
+    }
+
+    func testUnderscoreIDsAreFoundAndCanBeAdded() throws {
+        // Shipping apps use underscores, for example com.apple.Image_Capture.
+        let id = "com.example.Image_Capture"
+        let url = try makeApp("Legacy Capture", id: id)
+        XCTAssertEqual(InstalledApp.read(from: url)?.bundleID, id)
+        XCTAssertEqual(search("Legacy Capture").map(\.bundleID), [id])
+        XCTAssertEqual(InstalledApp.resolveRuleApp(bundleID: id, registeredURL: url)?.bundleID, id)
+
+        let suite = "SmartCloseLookupTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = SettingsStore(defaults: defaults)
+        LookupDestination.allowed.add(id, to: store)
+        XCTAssertEqual(store.settings.allowedBundleIDs, [id])
+        store.update { $0.useAllowList = true }
+        let resolver = AppPolicyResolver()
+        XCTAssertFalse(resolver.resolve(bundleID: id, settings: store.settings).isExcluded)
+        // The underscore is literal, not a wildcard.
+        XCTAssertTrue(resolver.resolve(bundleID: "com.example.ImageXCapture", settings: store.settings).isExcluded)
     }
 
     func testAutomaticAdditionCannotChangeRulesForUnrelatedApps() throws {

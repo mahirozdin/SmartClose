@@ -238,3 +238,60 @@ final class FinalAuditRegressionTests: XCTestCase {
         XCTAssertFalse(store.runtimeSettings.isPaused)
     }
 }
+
+final class TestLaunchEnvironmentTests: XCTestCase {
+    func testKnownTestSuitesUseTheFixtureInsteadOfRealSettings() throws {
+        // The second prefix is used by scripts/test_launch_behavior.swift.
+        for prefix in ["SmartCloseUITests.", "SmartCloseLaunchTests."] {
+            let suite = prefix + UUID().uuidString
+            setenv("SMARTCLOSE_TEST_USER_DEFAULTS_SUITE", suite, 1)
+            setenv("SMARTCLOSE_TEST_SETTINGS_JSON", #"{"firstRunCompleted":true,"ignoredBundleIDs":["com.example.fixture"]}"#, 1)
+            defer {
+                unsetenv("SMARTCLOSE_TEST_USER_DEFAULTS_SUITE")
+                unsetenv("SMARTCLOSE_TEST_SETTINGS_JSON")
+                UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+            }
+            let settings = SettingsStore().settings
+            XCTAssertTrue(settings.firstRunCompleted, prefix)
+            XCTAssertEqual(settings.ignoredBundleIDs, ["com.example.fixture"], prefix)
+        }
+    }
+}
+
+final class EditingShortcutTests: XCTestCase {
+    private func shortcut(_ typed: String, _ keyCode: UInt16) -> EditingShortcut? {
+        EditingShortcut(characters: typed, keyCode: keyCode)
+    }
+
+    func testLatinLayoutsFollowTheTypedLetter() {
+        // QWERTY
+        XCTAssertEqual(shortcut("a", 0), .selectAll)
+        XCTAssertEqual(shortcut("x", 7), .cut)
+        XCTAssertEqual(shortcut("c", 8), .copy)
+        XCTAssertEqual(shortcut("v", 9), .paste)
+        XCTAssertEqual(shortcut("A", 0), .selectAll) // Caps Lock
+        // AZERTY: A and Q trade places.
+        XCTAssertEqual(shortcut("a", 12), .selectAll)
+        XCTAssertNil(shortcut("q", 0))
+        // Dvorak: the QWERTY X key types Q, so Command-Q must never cut.
+        XCTAssertNil(shortcut("q", 7))
+        XCTAssertNil(shortcut("j", 8))
+        XCTAssertNil(shortcut("k", 9))
+        XCTAssertEqual(shortcut("x", 11), .cut)
+        XCTAssertEqual(shortcut("v", 47), .paste)
+        // Turkish F: the QWERTY X, C and V keys type other letters, one of them outside ASCII.
+        XCTAssertNil(shortcut("u", 0))
+        XCTAssertNil(shortcut("ö", 7))
+        XCTAssertEqual(shortcut("v", 8), .paste)
+        XCTAssertEqual(shortcut("c", 9), .copy)
+    }
+
+    func testNonLatinLayoutsFallBackToTheKeyPosition() {
+        XCTAssertEqual(shortcut("ф", 0), .selectAll)
+        XCTAssertEqual(shortcut("ч", 7), .cut)
+        XCTAssertEqual(shortcut("с", 8), .copy) // Cyrillic letter
+        XCTAssertEqual(shortcut("μ", 9), .paste)
+        XCTAssertEqual(shortcut("", 9), .paste)
+        XCTAssertNil(shortcut("й", 12))
+    }
+}

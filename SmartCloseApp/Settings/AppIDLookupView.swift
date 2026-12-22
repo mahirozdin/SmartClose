@@ -247,12 +247,12 @@ struct InstalledApp: Identifiable, Sendable {
 
     // Automatically discovered identifiers must never enter the pattern language.
     nonisolated static func isValidRulePattern(_ pattern: String) -> Bool {
-        // Manually entered patterns can also target legacy apps with underscores.
         pattern.wholeMatch(of: /[A-Za-z0-9_*-]+(?:[.][A-Za-z0-9_*-]+)*/) != nil
     }
 
     nonisolated static func isValidBundleID(_ id: String) -> Bool {
-        id.wholeMatch(of: /[A-Za-z0-9-]+(?:[.][A-Za-z0-9-]+)*/) != nil
+        // Some shipping apps use underscores, for example com.apple.Image_Capture.
+        id.wholeMatch(of: /[A-Za-z0-9_-]+(?:[.][A-Za-z0-9_-]+)*/) != nil
     }
 
     nonisolated static func read(from candidate: URL) -> Self? {

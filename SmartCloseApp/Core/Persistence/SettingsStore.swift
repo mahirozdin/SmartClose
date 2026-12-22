@@ -139,6 +139,9 @@ final class SettingsStore: ObservableObject {
         return normalized
     }
 
+    /// Suites created by the UI tests and by scripts/test_launch_behavior.swift.
+    private static let testSuitePrefixes = ["SmartCloseUITests.", "SmartCloseLaunchTests."]
+
     private static func makeDefaults() -> UserDefaults {
         let environment = ProcessInfo.processInfo.environment
         guard let suiteName = environment["SMARTCLOSE_TEST_USER_DEFAULTS_SUITE"] else {
@@ -146,7 +149,7 @@ final class SettingsStore: ObservableObject {
         }
 
         // Test launches use a unique suite. Never erase a domain named by the environment.
-        guard suiteName.hasPrefix("SmartCloseUITests."), let defaults = UserDefaults(suiteName: suiteName) else {
+        guard testSuitePrefixes.contains(where: suiteName.hasPrefix), let defaults = UserDefaults(suiteName: suiteName) else {
             return .standard
         }
         // UI test runners can have a different preferences container. Pass the

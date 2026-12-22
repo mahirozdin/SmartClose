@@ -49,6 +49,32 @@ final class HostingWindowController: NSWindowController {
     }
 }
 
+/// Standard editing commands for text fields.
+enum EditingShortcut {
+    case selectAll, cut, copy, paste
+
+    /// Follows the typed letter on Latin layouts, where the letter may sit on another key (AZERTY,
+    /// Dvorak, Turkish F). Other scripts have no such letter, so the ANSI key position decides.
+    init?(characters: String, keyCode: UInt16) {
+        if let scalar = characters.unicodeScalars.first, scalar.value < 0x250 {
+            switch characters.lowercased() {
+            case "a": self = .selectAll
+            case "x": self = .cut
+            case "c": self = .copy
+            case "v": self = .paste
+            default: return nil
+            }
+            return
+        }
+        switch keyCode {
+        case 0: self = .selectAll
+        case 7: self = .cut
+        case 8: self = .copy
+        case 9: self = .paste
+        default: return nil
+        }
+    }
+}
 
 /// Accessory apps do not necessarily have an Edit menu to route these shortcuts.
 private final class HostingWindow: NSWindow {
@@ -56,15 +82,16 @@ private final class HostingWindow: NSWindow {
         let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
         guard modifiers == .command,
               let editor = firstResponder as? NSTextView,
-              editor.isFieldEditor else { return super.performKeyEquivalent(with: event) }
+              editor.isFieldEditor,
+              let shortcut = EditingShortcut(characters: event.characters ?? "", keyCode: event.keyCode)
+        else { return super.performKeyEquivalent(with: event) }
 
-        // ANSI key codes allow these standard commands even with a non-Latin input source.
-        switch event.keyCode {
-        case 0: editor.selectAll(nil)
-        case 7 where editor.isEditable: editor.cut(nil)
-        case 8: editor.copy(nil)
-        case 9 where editor.isEditable: editor.paste(nil)
-        default: return super.performKeyEquivalent(with: event)
+        switch shortcut {
+        case .selectAll: editor.selectAll(nil)
+        case .cut where editor.isEditable: editor.cut(nil)
+        case .copy: editor.copy(nil)
+        case .paste where editor.isEditable: editor.paste(nil)
+        case .cut, .paste: return super.performKeyEquivalent(with: event)
         }
         return true
     }
