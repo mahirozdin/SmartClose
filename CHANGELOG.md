@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+- Redesign Settings, Diagnostics, onboarding, and the menu bar menu, with a new app icon. Settings are now grouped into General, Behavior, App Rules, and Find App ID. **Enable/Disable SmartClose** and **Pause for 1 hour** moved into the **Status** submenu, and the diagnostics options moved from Settings to the Diagnostics window (#34).
+- Add **Find App ID**: search for an app or choose it, then copy its bundle ID or add it to the ignore or allow list. The app is never launched (#34).
+- Add a choice of menu bar icon, including your own images (#34).
+- Fix: turning SmartClose off could leave its event monitor registered with macOS, and clicks could stop reaching apps. The monitor is now removed completely (#34).
+- Fix: the event monitor kept an extra reference to every click and keystroke it passed through, so memory use grew over time (#34).
+- Fix: a pending `Cmd+W` check now honors a pause, a disabled SmartClose, or a rule change made while it was waiting (#34).
+- Fix: importing an empty or unrelated JSON file no longer resets all settings. Failed imports and exports now show an error (#34).
+- Fix: Select All, Cut, Copy, and Paste shortcuts now work in SmartClose's text fields, including on AZERTY, Dvorak, and Turkish F layouts (#34).
+
 ## 0.4.3
 - Add a per-app policy, **Quit when last document closes**, for apps that keep an empty window open after their last document closes. Adobe Illustrator keeps its empty Application Frame open as a standard window, so SmartClose never saw the last window close (#29). InDesign's windows could be classified as ambiguous, so SmartClose passed the close through (#30). With this policy the close goes through normally, then SmartClose asks the app for its document count over Apple Events and requests a normal quit only when none remain. It works for the red close button and, when enabled, `Cmd+W`. macOS asks once per app for Automation permission. If the count cannot be read, SmartClose does nothing.
 - Diagnostics for the red close button now list why windows were ignored or why the classification was ambiguous.
