@@ -1,0 +1,22 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SmartClose asks apps you set to “Quit when last document closes” how many documents are open, so it can quit them after their last document closes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для приложений с правилом «Завершать после закрытия последнего документа» SmartClose запрашивает количество открытых документов, чтобы завершить приложение после закрытия последнего из них."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

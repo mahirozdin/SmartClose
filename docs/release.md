@@ -103,3 +103,13 @@ Release artifacts are written to `dist/<version>/`:
 - Settings import/export works.
 - Pause mode works.
 - Launch at login works.
+
+## Distribution notices
+
+When updating Sparkle, compare the pinned package's LICENSE (including its
+external notices) with SmartCloseApp/Resources/Sparkle-LICENSE.txt and update
+the bundled copy with the dependency. Xcode also copies the root LICENSE.
+Check both files under SmartClose.app/Contents/Resources in the exported app,
+the unzipped app and the app on the mounted DMG before publishing. Compare
+each copy with its source using `cmp`. If a notice is missing, rebuild from
+source so the signature covers the resources.
