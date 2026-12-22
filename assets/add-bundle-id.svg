@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="208" viewBox="0 0 1320 208" role="img" aria-labelledby="title">
+<title id="title">SmartClose App Rules: select Ignore List and paste the bundle ID of TextEdit</title>
+<rect width="1320" height="208" fill="#1e1e1e"/>
+<rect x="36" y="27" width="1248" height="47" rx="23.5" fill="#303030"/>
+<rect x="452" y="27" width="416" height="47" rx="23.5" fill="#087fff"/>
+<g font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="24" font-weight="600" text-anchor="middle">
+<text x="244" y="58" fill="#cccccc">Allow List</text>
+<text x="660" y="58" fill="#ffffff">Ignore List</text>
+<text x="1076" y="58" fill="#cccccc">Per-App Rules</text>
+</g>
+<rect x="36" y="101" width="1248" height="80" rx="18" fill="#272727" stroke="#414141" stroke-width="2"/>
+<rect x="55" y="119" width="1035" height="44" rx="12" fill="#181818" stroke="#393939" stroke-width="2"/>
+<text x="69" y="149" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="25" font-weight="500" fill="#e6e6e6">com.apple.TextEdit</text>
+<rect x="1104" y="116" width="162" height="50" rx="25" fill="#078dff"/>
+<text x="1185" y="149" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="24" font-weight="600" fill="#ffffff" text-anchor="middle">Add</text>
+</svg>
