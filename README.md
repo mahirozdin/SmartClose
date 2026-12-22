@@ -39,7 +39,11 @@ On macOS, clicking the red close button usually closes a window but keeps the ap
 
 ## Homebrew
 
-<img src="assets/homebrew.svg" alt="Homebrew" width="32"> Tap not yet published. Use the [official DMG](https://github.com/mahirozdin/SmartClose/releases) for now.
+<img src="assets/homebrew.svg" alt="Homebrew" width="32"> SmartClose is not on Homebrew yet. Use the [official DMG](https://github.com/mahirozdin/SmartClose/releases) for now.
+
+To list an app in its official cask repository, Homebrew asks for [at least 225 stars, 90 forks, or 90 watchers](https://docs.brew.sh/Package-Acceptance-Policy#notability) when the developer submits it.
+
+⭐ **Want `brew install --cask smartclose`?** If you find SmartClose useful, [star this repository](https://github.com/mahirozdin/SmartClose) to help it get there.
 
 ## Safety model
 
