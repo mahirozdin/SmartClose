@@ -31,6 +31,19 @@
       "contributions": [
         "ideas"
       ]
+    },
+    {
+      "login": "Snowman833",
+      "name": "Snowman833",
+      "avatar_url": "https://avatars.githubusercontent.com/u/272032729?v=4",
+      "profile": "https://github.com/Snowman833",
+      "contributions": [
+        "code",
+        "design",
+        "bug",
+        "test",
+        "doc"
+      ]
     }
   ]
 }
