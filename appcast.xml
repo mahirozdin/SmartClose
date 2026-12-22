@@ -3,12 +3,12 @@
     <channel>
         <title>SmartClose</title>
         <item>
-            <title>0.4.3</title>
-            <pubDate>Sat, 21 Nov 2026 13:37:57 +0300</pubDate>
-            <sparkle:version>11</sparkle:version>
-            <sparkle:shortVersionString>0.4.3</sparkle:shortVersionString>
+            <title>0.5.0</title>
+            <pubDate>Tue, 22 Dec 2026 18:13:52 +0300</pubDate>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/mahirozdin/SmartClose/releases/download/v0.4.3/SmartClose-0.4.3.zip" length="2208383" type="application/octet-stream" sparkle:edSignature="6qY6X57AAPyosmiGoGg63ijrCcY4zfat7DQiVRLskTmlj1zaEGic6Shsp1SlxjgbdF06lk+MurXNmZMfDtfKCg=="/>
+            <enclosure url="https://github.com/mahirozdin/SmartClose/releases/download/v0.5.0/SmartClose-0.5.0.zip" length="3928171" type="application/octet-stream" sparkle:edSignature="aH5zUVNcPY5zzavzBuP9vOydlXPGNdLL681xbnwSI9jrE4wkrAxV1PzVrR3/H4RcC/vfOULWZ5AmaT1OZ5OiBg=="/>
         </item>
     </channel>
 </rss>
