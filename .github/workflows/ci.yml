@@ -25,6 +25,18 @@ jobs:
         with:
           path: build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('SmartClose.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+      - name: Read runner image version
+        id: image
+        run: echo "version=${ImageOS}-${ImageVersion}" >> "${GITHUB_OUTPUT}"
+      # Xcode's content-addressed compilation cache: an entry is reused only when the compiler,
+      # its flags and every input match, so an older cache can only miss.
+      - name: Cache compilation results
+        uses: actions/cache@v5
+        with:
+          path: build/DerivedData/CompilationCache.noindex
+          key: xcode-cas-${{ steps.image.outputs.version }}-${{ hashFiles('SmartClose*/**/*.swift', 'SmartClose.xcodeproj/project.pbxproj', 'SmartClose.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            xcode-cas-${{ steps.image.outputs.version }}-
       # `test` builds the app and the test targets first; a separate `build` call only repeats
       # package resolution and build planning.
       - name: Build and test
@@ -37,6 +49,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
             test \
             -only-testing:SmartCloseTests
       - name: Package Artifact (unsigned)
