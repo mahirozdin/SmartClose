@@ -1,26 +1,33 @@
 name: CI
 
 on:
+  # Branch commits are covered by the pull_request run; pushing them too ran every commit twice.
   push:
+    branches: [main]
+    tags: ["**"]
   pull_request:
+  # For checking a branch that has no pull request yet.
+  workflow_dispatch:
+
+# A new push to a pull request replaces its older run. main and tag runs are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
-        run: |
-          xcodebuild \
-            -project SmartClose.xcodeproj \
-            -scheme SmartClose \
-            -configuration Debug \
-            -destination 'platform=macOS' \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            build
-      - name: Test
+      # Sparkle checkout and binary, pinned by Package.resolved.
+      - name: Cache Swift packages
+        uses: actions/cache@v5
+        with:
+          path: build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('SmartClose.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+      # `test` builds the app and the test targets first; a separate `build` call only repeats
+      # package resolution and build planning.
+      - name: Build and test
         run: |
           xcodebuild \
             -project SmartClose.xcodeproj \
